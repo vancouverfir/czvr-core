@@ -242,7 +242,7 @@
                         <div class="activity-icon"><i class="fas fa-comment text-white"></i></div>
                         <div class="activity-bubble">
                             <div class="d-flex justify-content-between mb-1"><strong class="text-success">{{ $notes->title }}</strong><small>{{ $notes->created_at->diffForHumans() }}</small></div>
-                            <div style="color: var(--czvr-text); font-size: 0.9rem; margin-bottom: 8px;">{!! $notes->content !!}</div>
+                            <div style="color: var(--czvr-text); font-size: 0.9rem; margin-bottom: 8px;">{{ $notes->toHtml('content') }}</div>
                             <small><u>{{ $notes->author?->fullName('FLC') ?? 'Unknown' }}</u></small>
                         </div>
                     </div>
@@ -271,7 +271,7 @@
                         </div>
                         <div class="activity-bubble">
                             <div class="d-flex justify-content-between mb-1"><strong class="text-success">{{ $notes->title }}</strong><small>{{ $notes->created_at->diffForHumans() }}</small></div>
-                            <div style="color: var(--czvr-text); font-size: 0.9rem;">{!! $notes->content !!}</div>
+                            <div style="color: var(--czvr-text); font-size: 0.9rem;">{{ $notes->toHtml('content') }}</div>
                         </div>
                     </div>
                     @empty

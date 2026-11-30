@@ -175,7 +175,7 @@ class PoliciesController extends Controller
         $policy->save();
         AuditLogEntry::staff('Edited policy '.$policy->name.' ('.$policy->id.')'.($request->hasFile('file') ? ', replaced the file' : ''));
 
-        return redirect()->route('policies')->with('success', 'Policy <text class="font-weight-bold">'.$request->get('name').'</text> edited!');
+        return redirect()->route('policies')->with('success', 'Policy '.$request->get('name').' edited!');
     }
 
     public function deletePolicy($id): RedirectResponse

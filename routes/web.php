@@ -117,13 +117,13 @@ Route::domain('training.czvr.ca')->group(function () {
         Route::post('/students/{student}/recertification', [ChecklistController::class, 'startRecertification'])->name('training.students.recertification.start');
 
         // Checklist editor
-        Route::get('/checklists', [ChecklistController::class, 'manage'])->name('training.checklists.index');
-        Route::post('/checklists', [ChecklistController::class, 'storeChecklist'])->name('training.checklists.store');
-        Route::patch('/checklists/{checklist}', [ChecklistController::class, 'updateChecklist'])->name('training.checklists.update');
-        Route::delete('/checklists/{checklist}', [ChecklistController::class, 'destroyChecklist'])->name('training.checklists.destroy');
-        Route::post('/checklists/{checklist}/items', [ChecklistController::class, 'storeItem'])->name('training.checklists.items.store');
-        Route::patch('/checklists/items/{item}', [ChecklistController::class, 'updateItem'])->name('training.checklists.items.update');
-        Route::delete('/checklists/items/{item}', [ChecklistController::class, 'destroyItem'])->name('training.checklists.items.destroy');
+        Route::get('/checklists', [ChecklistController::class, 'manage'])->middleware('can:ca:training.checklists.edit')->name('training.checklists.index');
+        Route::post('/checklists', [ChecklistController::class, 'storeChecklist'])->middleware('can:ca:training.checklists.edit')->name('training.checklists.store');
+        Route::patch('/checklists/{checklist}', [ChecklistController::class, 'updateChecklist'])->middleware('can:ca:training.checklists.edit')->name('training.checklists.update');
+        Route::delete('/checklists/{checklist}', [ChecklistController::class, 'destroyChecklist'])->middleware('can:ca:training.checklists.edit')->name('training.checklists.destroy');
+        Route::post('/checklists/{checklist}/items', [ChecklistController::class, 'storeItem'])->middleware('can:ca:training.checklists.edit')->name('training.checklists.items.store');
+        Route::patch('/checklists/items/{item}', [ChecklistController::class, 'updateItem'])->middleware('can:ca:training.checklists.edit')->name('training.checklists.items.update');
+        Route::delete('/checklists/items/{item}', [ChecklistController::class, 'destroyItem'])->middleware('can:ca:training.checklists.edit')->name('training.checklists.items.destroy');
     });
 
     Route::delete('/students/delete/{id}', [TrainingController::class, 'removeStudent'])->middleware(['auth', 'can:training.students.delete'])->name('training.students.destroy');

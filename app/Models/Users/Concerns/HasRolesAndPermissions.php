@@ -21,7 +21,15 @@ trait HasRolesAndPermissions
 
     public function hasRole(Role|string $role): bool
     {
-        $name = $role instanceof Role ? $role->name : $role;
+        if ($role instanceof Role) {
+            return $this->roles()->whereKey($role->getKey())->exists();
+        }
+
+        if (array_key_exists(strtolower($role), \App\Support\Authorization\SystemRoleCatalog::all())) {
+            return $this->roles()->where('slug', strtolower($role))->exists();
+        }
+
+        $name = $role;
 
         return $this->roles()->where(fn ($query) => $query
             ->where('name', $name)
@@ -31,22 +39,17 @@ trait HasRolesAndPermissions
     public function hasAnyRole(array|string $roles): bool
     {
         $roles = is_string($roles) ? preg_split('/[|,]/', $roles) : $roles;
-        $names = collect($roles)
-            ->map(fn (Role|string $role): string => $role instanceof Role ? $role->name : trim($role))
-            ->all();
 
-        return $this->roles()->whereIn('name', $names)->exists();
+        return collect($roles)->contains(
+            fn (Role|string $role): bool => $this->hasRole(is_string($role) ? trim($role) : $role),
+        );
     }
 
     public function isAdministrator(): bool
     {
         $this->loadMissing('roles');
 
-        return $this->roles->contains(fn (Role $role): bool => in_array(
-            $role->slug,
-            ['admin', 'administrator'],
-            true,
-        ));
+        return $this->roles->contains(fn (Role $role): bool => $role->slug === 'administrator');
     }
 
     public function assignRole(Role|string $role): void
@@ -118,6 +121,10 @@ trait HasRolesAndPermissions
     {
         if ($role instanceof Role) {
             return $role;
+        }
+
+        if (array_key_exists(strtolower($role), \App\Support\Authorization\SystemRoleCatalog::all())) {
+            return Role::where('slug', strtolower($role))->firstOrFail();
         }
 
         return Role::where('name', $role)->orWhere('slug', $role)->firstOrFail();

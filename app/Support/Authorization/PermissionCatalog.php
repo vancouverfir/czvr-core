@@ -14,6 +14,8 @@ final class PermissionCatalog
 
     public const TRAINING_ADMINISTER = 'training.administer';
 
+    public const TRAINING_CHECKLISTS_EDIT = 'ca:training.checklists.edit';
+
     public const TRAINING_STUDENTS_DELETE = 'training.students.delete';
 
     public const INSTRUCTING_SESSIONS_MANAGE = 'instructing-sessions.manage';
@@ -61,6 +63,7 @@ final class PermissionCatalog
             self::TRAINING_WAITLIST_MANAGE => ['label' => 'Manage waitlist order', 'group' => 'Training Centre', 'description' => 'Reorder the waitlists, see waitlisted students\' email and Discord, and mark them contacted!', 'requires' => [self::TRAINING_MANAGE]],
             self::INSTRUCTING_SESSIONS_MANAGE => ['label' => 'Manage instructing sessions', 'group' => 'Training Centre', 'description' => 'Open the instructing sessions calendar and create, edit, and cancel sessions!', 'requires' => [self::TRAINING_MANAGE]],
             self::TRAINING_ADMINISTER => ['label' => 'Edit wait times', 'group' => 'Training Centre', 'description' => 'Edit the estimated wait time on the Training FAQ page!'],
+            self::TRAINING_CHECKLISTS_EDIT => ['label' => 'Edit training checklists', 'group' => 'Training Centre', 'description' => 'Create, edit, and delete training checklists and their items!', 'requires' => [self::TRAINING_MANAGE]],
             self::TRAINING_STUDENTS_DELETE => ['label' => 'Delete students', 'group' => 'Training Centre', 'description' => 'Delete a student and their training records, from the Delete Student button on the student page!', 'requires' => [self::TRAINING_MANAGE]],
             self::NEWS_MANAGE => ['label' => 'Manage news', 'group' => 'Content', 'description' => 'Create, edit, publish, and delete news articles, and see unpublished ones!'],
             self::POLICIES_MANAGE => ['label' => 'Manage policies', 'group' => 'Content', 'description' => 'See staff-only policies and create, edit, and delete policies and policy sections!'],

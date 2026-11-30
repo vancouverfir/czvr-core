@@ -237,6 +237,7 @@ class UserController extends Controller
             'avatar' => '/img/default-profile-img.jpg',
             'avatar_mode' => 0,
             'deleted' => true,
+            'remember_token' => null,
         ])->save();
         $user->roles()->detach();
         $user->directPermissions()->detach();
@@ -441,7 +442,9 @@ class UserController extends Controller
         // Run through profanity filter
         $check = new Check;
         if ($check->hasProfanity($request->get('display_fname'))) {
-            return redirect()->back()->withInput()->with('error', 'Profanity was detected in your display name! Please use a more appropriate name, if you believe this is in error, please contact our <a href="/dashboard/tickets?create=yes">Webmaster!</a>');
+            return redirect()->back()->withInput()
+                ->with('error', 'Profanity was detected in your display name! Please use a more appropriate name. If you believe this is in error, please contact our Webmaster.')
+                ->with('error_action', ['url' => route('tickets.index', ['create' => 'yes']), 'label' => 'Open a support ticket']);
         }
 
         // No swear words... give them the new name!

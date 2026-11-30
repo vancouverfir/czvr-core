@@ -96,7 +96,7 @@ class EventController extends Controller
 
         $application->user->notify(new EventSignup($application, $request->get('event_id')));
 
-        return redirect()->back()->with('success', 'Thanks for applying! If you need to make any adjustments to your application, please <a href='.config('app.url').'/staff>contact the Events Coordinator.');
+        return redirect()->back()->with('success', 'Thanks for applying! If you need to make any adjustments to your application, please contact the Events Coordinator.')->with('success_action', ['url' => route('staff'), 'label' => 'View staff contacts']);
     }
 
     public function viewApplications($id): View
