@@ -39,6 +39,7 @@ trait HasRolesAndPermissions
     public function hasAnyRole(array|string $roles): bool
     {
         $roles = is_string($roles) ? preg_split('/[|,]/', $roles) : $roles;
+
         return collect($roles)->contains(
             fn (Role|string $role): bool => $this->hasRole(is_string($role) ? trim($role) : $role),
         );
