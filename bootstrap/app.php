@@ -24,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->authenticateSessions();
         $middleware->web(append: [
             ForceMainDomain::class,
+            \App\Http\Middleware\LogoutDeletedUser::class,
         ]);
         $middleware->throttleApi();
         $middleware->redirectGuestsTo(fn (Request $request): string => route('auth.connect.login'));
