@@ -116,6 +116,10 @@ class LoginController extends Controller
             return redirect()->route('index')->with('error-modal', 'We cannot create an account without VATSIM details!');
         }
 
+        if (User::whereKey($cid)->where('deleted', true)->exists()) {
+            return redirect()->route('index')->with('error-modal', 'This account has been deleted.');
+        }
+
         $rosterMember = RosterMember::where('cid', $cid)->first();
         $previousRating = User::whereKey($cid)->value('rating_short');
         if ($rosterMember && $previousRating !== null && $previousRating !== $rating->short) {

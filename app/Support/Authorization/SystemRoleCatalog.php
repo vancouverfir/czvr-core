@@ -35,7 +35,7 @@ final class SystemRoleCatalog
     /** @return list<string> */
     public static function administratorOnlySlugs(): array
     {
-        return [self::STAFF, self::ADMINISTRATOR];
+        return [self::STAFF, self::ADMINISTRATOR, 'admin'];
     }
 
     /** @return list<string> */
