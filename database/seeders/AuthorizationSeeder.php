@@ -19,28 +19,14 @@ class AuthorizationSeeder extends Seeder
             );
         }
 
-        $defaultPermissions = SystemRoleCatalog::defaultPermissions();
-        $defaultPermissions[SystemRoleCatalog::STAFF][] = PermissionCatalog::TRAINING_CHECKLISTS_EDIT;
-
         foreach (SystemRoleCatalog::all() as $slug => $name) {
             $role = Role::query()->firstOrCreate(
                 ['slug' => $slug],
                 ['name' => $name, 'secure' => 1],
             );
             $role->permissions()->syncWithoutDetaching(
-                Permission::query()->whereIn('slug', $defaultPermissions[$slug])->pluck('id'),
+                Permission::query()->whereIn('slug', SystemRoleCatalog::defaultPermissions()[$slug])->pluck('id'),
             );
         }
-
-        $checklistEditor = Role::query()->firstOrCreate(
-            ['slug' => PermissionCatalog::TRAINING_CHECKLISTS_EDIT],
-            ['name' => 'Checklist Editor'],
-        );
-        $checklistEditor->permissions()->syncWithoutDetaching(
-            Permission::query()->whereIn('slug', [
-                PermissionCatalog::TRAINING_MANAGE,
-                PermissionCatalog::TRAINING_CHECKLISTS_EDIT,
-            ])->pluck('id'),
-        );
     }
 }
