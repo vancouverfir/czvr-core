@@ -4,6 +4,7 @@ namespace App\Models\Users\Concerns;
 
 use App\Models\Users\Permission;
 use App\Models\Users\Role;
+use App\Support\Authorization;
 use App\Support\Authorization\PermissionCatalog;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
@@ -25,7 +26,7 @@ trait HasRolesAndPermissions
             return $this->roles()->whereKey($role->getKey())->exists();
         }
 
-        if (array_key_exists(strtolower($role), \App\Support\Authorization\SystemRoleCatalog::all())) {
+        if (array_key_exists(strtolower($role), SystemRoleCatalog::all())) {
             return $this->roles()->where('slug', strtolower($role))->exists();
         }
 
