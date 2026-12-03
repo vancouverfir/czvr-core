@@ -4,8 +4,8 @@ namespace App\Models\Users\Concerns;
 
 use App\Models\Users\Permission;
 use App\Models\Users\Role;
-use App\Support\Authorization\SystemRoleCatalog;
 use App\Support\Authorization\PermissionCatalog;
+use App\Support\Authorization\SystemRoleCatalog;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 trait HasRolesAndPermissions
