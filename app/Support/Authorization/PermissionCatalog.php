@@ -14,7 +14,7 @@ final class PermissionCatalog
 
     public const TRAINING_ADMINISTER = 'training.administer';
 
-    public const TRAINING_CHECKLISTS_EDIT = 'ca:training.checklists.edit';
+    public const TRAINING_CHECKLISTS_EDIT = 'training.checklists.edit';
 
     public const TRAINING_STUDENTS_DELETE = 'training.students.delete';
 
