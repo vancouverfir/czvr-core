@@ -152,7 +152,7 @@ class SettingsController extends Controller
         Cache::forget('home.background');
         AuditLogEntry::staff('Uploaded homepage image '.$image->id.' (credit: '.$image->credit.')');
 
-        return back()->with('success', 'File uploaded to: <a href="'.$url.'">'.$url.'</a>');
+        return back()->with('success', 'File uploaded to:')->with('success_action', ['url' => $url, 'label' => $url]);
     }
 
     public function editImage(Request $request, $id): RedirectResponse
@@ -324,7 +324,7 @@ class SettingsController extends Controller
     /** @param list<string> $slugs */
     private function syncRolePermissions(Role $role, array $slugs): void
     {
-        if (in_array($role->slug, ['admin', 'administrator'], true)) {
+        if ($role->slug === SystemRoleCatalog::ADMINISTRATOR) {
             $slugs = PermissionCatalog::slugs();
         }
 
