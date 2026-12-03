@@ -4,7 +4,6 @@ namespace App\Models\Users\Concerns;
 
 use App\Models\Users\Permission;
 use App\Models\Users\Role;
-use App\Support\Authorization;
 use App\Support\Authorization\PermissionCatalog;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
