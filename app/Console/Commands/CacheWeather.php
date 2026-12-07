@@ -39,8 +39,8 @@ class CacheWeather extends Command
             $response = Http::acceptJson()
                 ->withHeaders(['X-API-Key' => $apiKey])
                 ->connectTimeout(5)
-                ->timeout(20)
-                ->retry(2, 250, throw: false)
+                ->timeout(10)
+                ->retry(15000, 35000, throw: false)
                 ->get('https://api.checkwx.com/metar/CYVR,CYYJ,CYLW,CYXS,CYXX,CYQQ/decoded');
 
             if (! $response->successful()) {
