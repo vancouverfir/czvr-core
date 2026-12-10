@@ -37,11 +37,6 @@
             ];
         @endphp
 
-        <div class="waitlist-legend" aria-label="Availability status">
-            <span><span class="dot blue-dot" aria-hidden="true"></span>Availability submitted</span>
-            <span><span class="dot purple-dot" aria-hidden="true"></span>Availability not submitted</span>
-        </div>
-
         <div class="waitlist-queue-grid">
             @foreach ($queues as $queue)
                 <section class="waitlist-queue">
@@ -60,9 +55,7 @@
                                 <tr>
                                     <th scope="col">#</th>
                                     <th scope="col">Controller</th>
-                                    <th scope="col" class="waitlist-availability-heading" title="Availability">
-                                        <span class="visually-hidden">Availability</span>
-                                    </th>
+                                    <th scope="col" class="waitlist-availability-heading">Availability</th>
                                     <th scope="col">Contact</th>
                                 </tr>
                             </thead>
@@ -71,7 +64,13 @@
                                         @php
                                             $contactEvent = $student->latestWaitlistContactEvent;
                                             $isContacted = $contactEvent?->title === 'Waitlist Contacted';
-                                            $hasAvailability = filled($student->availability);
+                                            $hasAvailability = filled($student->availability) || filled($student->times);
+                                            $availabilityHtml = collect($student->availabilityPeriods())
+                                                ->map(fn (array $period): string => e($period['days']).' '.e($period['start']).'–'.e($period['end']).' UTC')
+                                                ->join('<br>');
+                                            if (filled($student->times)) {
+                                                $availabilityHtml .= ($availabilityHtml !== '' ? '<hr class="my-2">' : '').'<span class="text-muted">Comment:</span> '.nl2br(e($student->times));
+                                            }
                                         @endphp
                                         <tr data-id="{{ $student->id }}">
                                             <th scope="row" class="waitlist-position {{ auth()->user()->can('training.waitlist.manage') ? 'drag-sortable' : '' }}">
@@ -90,10 +89,11 @@
                                                 <span class="waitlist-cid">CID {{ $student->user->id }}</span>
                                             </td>
                                             <td>
-                                                <span class="waitlist-availability" title="{{ $hasAvailability ? 'Availability submitted' : 'Availability not submitted' }}">
-                                                    <span class="dot {{ $hasAvailability ? 'blue-dot' : 'purple-dot' }}" aria-hidden="true"></span>
-                                                    <span class="visually-hidden">{{ $hasAvailability ? 'Availability submitted' : 'Availability not submitted' }}</span>
-                                                </span>
+                                                @if ($hasAvailability)
+                                                    <button type="button" class="btn btn-link waitlist-availability-toggle" data-bs-toggle="popover" data-bs-trigger="focus" data-bs-placement="left" data-bs-html="true" data-bs-title="Availability" data-bs-content="{{ $availabilityHtml }}">View</button>
+                                                @else
+                                                    <span class="waitlist-availability-missing">None</span>
+                                                @endif
                                             </td>
                                             <td class="waitlist-contact-cell">
                                                 @if (auth()->user()->can('training.waitlist.manage'))
@@ -228,6 +228,10 @@
                 $('#visitor_type_group').hide();
                 $('#visitor_type').val('');
             }
+        });
+
+        document.querySelectorAll('.waitlist-availability-toggle').forEach(function (btn) {
+            bootstrap.Popover.getOrCreateInstance(btn);
         });
 
         document.querySelectorAll('.waitlist-copy').forEach(function (btn) {

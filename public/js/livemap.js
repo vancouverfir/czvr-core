@@ -457,6 +457,10 @@ window.LIVE_MAP_AIRPORTS = Object.freeze({
             this.refreshTimer = null;
             this.lastRefreshStartedAt = 0;
             this.hasFitStands = false;
+            this.visible = true;
+            this.renderedAirport = null;
+            this.standCircles = new Map();
+            this.aircraftMarkers = new Map();
             this.map = L.map(element, {
                 attributionControl: false,
                 preferCanvas: true,
@@ -464,6 +468,11 @@ window.LIVE_MAP_AIRPORTS = Object.freeze({
             }).setView(this.airport.center, 15);
 
             new ResizeObserver(() => this.map.invalidateSize()).observe(element);
+
+            new IntersectionObserver(([entry]) => {
+                this.visible = entry.isIntersecting;
+                this.refreshIfStale();
+            }).observe(element);
             this.standLayer = L.featureGroup().addTo(this.map);
             this.aircraftLayer = L.featureGroup().addTo(this.map);
 
@@ -506,6 +515,7 @@ window.LIVE_MAP_AIRPORTS = Object.freeze({
             }
 
             this.aircraftLayer.clearLayers();
+            this.aircraftMarkers.clear();
             this.renderStands(new Map());
             this.refresh();
         }
@@ -557,6 +567,10 @@ window.LIVE_MAP_AIRPORTS = Object.freeze({
         }
 
         refreshIfStale() {
+            if (!this.visible || document.hidden) {
+                return;
+            }
+
             if (Date.now() - this.lastRefreshStartedAt >= ACTIVE_TAB_REFRESH_THRESHOLD_MS) {
                 this.refresh();
             }
@@ -564,7 +578,11 @@ window.LIVE_MAP_AIRPORTS = Object.freeze({
 
         scheduleRefresh() {
             window.clearTimeout(this.refreshTimer);
-            this.refreshTimer = window.setTimeout(() => this.refresh(), REFRESH_INTERVAL_MS);
+            this.refreshTimer = window.setTimeout(() => {
+                if (this.visible && !document.hidden) {
+                    this.refresh();
+                }
+            }, REFRESH_INTERVAL_MS);
         }
 
         findOccupiedStands(pilots) {
@@ -603,25 +621,46 @@ window.LIVE_MAP_AIRPORTS = Object.freeze({
             return occupied;
         }
 
+        standTooltip(stand, pilot) {
+            return [
+                `<strong>${this.escape(stand.name)}</strong>`,
+                this.escape(stand.annotation),
+                pilot ? `<strong>${this.escape(pilot.callsign)}</strong>` : 'Available',
+            ].join('<br>');
+        }
+
         renderStands(occupiedStands) {
-            this.standLayer.clearLayers();
+            if (this.renderedAirport !== this.airport) {
+                this.standLayer.clearLayers();
+                this.standCircles.clear();
 
-            for (const stand of this.airport.stands) {
-                const pilot = occupiedStands.get(stand.name);
+                for (const stand of this.airport.stands) {
+                    const circle = L.circle(stand.coordinates, {
+                        color: AVAILABLE_COLOR,
+                        fillColor: AVAILABLE_COLOR,
+                        fillOpacity: 0.58,
+                        radius: stand.radius ?? 17,
+                        weight: 1.5,
+                    }).bindTooltip(this.standTooltip(stand, null)).addTo(this.standLayer);
+
+                    this.standCircles.set(stand.name, { circle, stand, callsign: null });
+                }
+
+                this.renderedAirport = this.airport;
+            }
+
+            for (const entry of this.standCircles.values()) {
+                const pilot = occupiedStands.get(entry.stand.name);
+                const callsign = pilot ? pilot.callsign : null;
+
+                if (callsign === entry.callsign) {
+                    continue;
+                }
+
                 const color = pilot ? OCCUPIED_COLOR : AVAILABLE_COLOR;
-                const tooltip = [
-                    `<strong>${this.escape(stand.name)}</strong>`,
-                    this.escape(stand.annotation),
-                    pilot ? `<strong>${this.escape(pilot.callsign)}</strong>` : 'Available',
-                ].join('<br>');
-
-                L.circle(stand.coordinates, {
-                    color,
-                    fillColor: color,
-                    fillOpacity: 0.58,
-                    radius: stand.radius ?? 17,
-                    weight: 1.5,
-                }).bindTooltip(tooltip).addTo(this.standLayer);
+                entry.circle.setStyle({ color, fillColor: color });
+                entry.circle.setTooltipContent(this.standTooltip(entry.stand, pilot));
+                entry.callsign = callsign;
             }
 
             if (!this.hasFitStands && this.standLayer.getBounds().isValid()) {
@@ -633,30 +672,58 @@ window.LIVE_MAP_AIRPORTS = Object.freeze({
             }
         }
 
+        aircraftIcon(heading) {
+            return L.divIcon({
+                className: '',
+                html: `<div class="aircraft-marker"><span style="transform: rotate(${heading - 45}deg)">✈</span></div>`,
+                iconAnchor: [10, 10],
+                iconSize: [20, 20],
+                popupAnchor: [0, -8],
+            });
+        }
+
         renderAircraft(pilots, occupiedStands) {
             const callsignsAtGates = new Set(
                 [...occupiedStands.values()].map((pilot) => pilot.callsign),
             );
-
-            this.aircraftLayer.clearLayers();
+            const seen = new Set();
 
             for (const pilot of pilots) {
                 if (callsignsAtGates.has(pilot.callsign)) {
                     continue;
                 }
 
+                const key = String(pilot.callsign || pilot.cid);
                 const heading = Number.isFinite(Number(pilot.heading)) ? Number(pilot.heading) : 0;
-                const icon = L.divIcon({
-                    className: '',
-                    html: `<div class="aircraft-marker"><span style="transform: rotate(${heading - 45}deg)">✈</span></div>`,
-                    iconAnchor: [10, 10],
-                    iconSize: [20, 20],
-                    popupAnchor: [0, -8],
-                });
+                const position = [pilot.latitude, pilot.longitude];
+                const existing = this.aircraftMarkers.get(key);
 
-                L.marker([pilot.latitude, pilot.longitude], { icon })
+                seen.add(key);
+
+                if (existing) {
+                    existing.marker.setLatLng(position);
+                    existing.marker.setPopupContent(this.aircraftPopup(pilot));
+
+                    if (existing.heading !== heading) {
+                        existing.marker.setIcon(this.aircraftIcon(heading));
+                        existing.heading = heading;
+                    }
+
+                    continue;
+                }
+
+                const marker = L.marker(position, { icon: this.aircraftIcon(heading) })
                     .bindPopup(this.aircraftPopup(pilot))
                     .addTo(this.aircraftLayer);
+
+                this.aircraftMarkers.set(key, { marker, heading });
+            }
+
+            for (const [key, { marker }] of this.aircraftMarkers) {
+                if (!seen.has(key)) {
+                    this.aircraftLayer.removeLayer(marker);
+                    this.aircraftMarkers.delete(key);
+                }
             }
         }
 
@@ -710,8 +777,22 @@ window.LIVE_MAP_AIRPORTS = Object.freeze({
     document.addEventListener('DOMContentLoaded', () => {
         const map = document.getElementById('map');
 
-        if (map && window.L) {
-            new FirLiveMap(map).start();
+        if (!map || !window.L) {
+            return;
         }
+
+        if (!('IntersectionObserver' in window)) {
+            new FirLiveMap(map).start();
+            return;
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+                observer.disconnect();
+                new FirLiveMap(map).start();
+            }
+        }, { rootMargin: '300px 0px' });
+
+        observer.observe(map);
     });
 })();

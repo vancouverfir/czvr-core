@@ -1236,20 +1236,6 @@
 .purple-dot {
     background: #9aa49c;
 }
-.waitlist-legend {
-    align-items: center;
-    color: var(--czvr-text-muted);
-    display: flex;
-    flex-wrap: wrap;
-    font-size: var(--czvr-font-size-base);
-    gap: 1rem;
-    margin-bottom: .75rem;
-}
-.waitlist-legend > span {
-    align-items: center;
-    display: inline-flex;
-    gap: .4rem;
-}
 .waitlist-contact-state {
     color: var(--czvr-green-dark);
     display: block;
@@ -1369,13 +1355,13 @@
     width: 10%;
 }
 .waitlist-table th:nth-child(2) {
-    width: 31%;
+    width: 28%;
 }
 .waitlist-table th:nth-child(3) {
-    width: 9%;
+    width: 9.5rem;
 }
 .waitlist-table th:nth-child(4) {
-    width: 50%;
+    width: auto;
 }
 .waitlist-table thead th {
     padding: .58rem 1rem;
@@ -1446,24 +1432,26 @@
     margin-bottom: .22rem;
     width: max-content;
 }
-.waitlist-availability {
-    display: inline-flex;
-    align-items: center;
-    gap: .45rem;
+.waitlist-availability-toggle {
+    color: var(--czvr-green-dark);
+    font-size: var(--czvr-font-size-base);
+    font-weight: 600;
+    padding: 0;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.waitlist-availability-toggle:hover,
+.waitlist-availability-toggle:focus {
+    color: var(--czvr-green);
+    text-decoration: underline;
+}
+.waitlist-availability-missing {
     color: var(--czvr-text-muted);
     font-size: var(--czvr-font-size-base);
     white-space: nowrap;
 }
-.waitlist-availability-heading,
-.waitlist-table td:nth-child(3) {
-    padding-left: .35rem !important;
-    padding-right: .35rem !important;
-    text-align: center;
-}
 .waitlist-contact-cell {
     min-width: 0;
-    padding-left: .5rem !important;
-    padding-right: .5rem !important;
     white-space: nowrap;
 }
 .waitlist-empty {
