@@ -68,7 +68,7 @@
     <body class="background">
     <!--Header-->
     @if ($isHoliday)
-        <script src="{{ asset('js/snowflakes.js') }}"></script>
+        <script src="{{ asset('js/snowflakes.js') }}?v={{ filemtime(public_path('js/snowflakes.js')) }}"></script>
     @endif
     @if ($coreSettings?->banner)
         <div class="alert alert-{{ $coreSettings->bannerMode }}" style="margin: 0; border-radius: 0; border: none;">

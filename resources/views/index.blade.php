@@ -4,7 +4,7 @@
 @section('description', 'Welcome to Vancouver - Come explore Canada’s West Coast!')
 
 @push('styles')
-    <link href="{{ asset('css/pages/homepage.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/pages/homepage.css') }}?v={{ filemtime(public_path('css/pages/homepage.css')) }}" rel="stylesheet">
     <link href="{{ asset('vendor/leaflet/leaflet.css') }}" rel="stylesheet">
 @endpush
 
@@ -132,7 +132,7 @@
     </section>
 </main>
 <script id="homepageBackgrounds" type="application/json">@json($backgroundImages)</script>
-<script src="{{ asset('js/homepage.js') }}" defer></script>
+<script src="{{ asset('js/homepage.js') }}?v={{ filemtime(public_path('js/homepage.js')) }}" defer></script>
 <script src="{{ asset('vendor/leaflet/leaflet.js') }}" defer></script>
 <script src="{{ asset('js/livemap.js') }}?v={{ filemtime(public_path('js/livemap.js')) }}" defer></script>
 @stop

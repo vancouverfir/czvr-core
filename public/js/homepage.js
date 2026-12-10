@@ -48,32 +48,71 @@
     let currentIndex = backgrounds.findIndex((background) => background.url === activeImage.getAttribute('src'));
     currentIndex = currentIndex < 0 ? 0 : currentIndex;
 
-    const scheduleNext = () => window.setTimeout(showNext, 7000);
+    const hero = document.querySelector('.home-hero');
+    let heroVisible = true;
+    let paused = false;
+    let timer = null;
+    let swapping = false;
 
-    const showNext = () => {
-        if (document.visibilityState === 'hidden') {
+    const scheduleNext = () => {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(showNext, 7000);
+    };
+
+    const resume = () => {
+        if (paused && heroVisible && document.visibilityState === 'visible') {
+            paused = false;
             scheduleNext();
+        }
+    };
+
+    const showNext = async () => {
+        if (document.visibilityState === 'hidden' || !heroVisible) {
+            paused = true;
             return;
         }
+
+        if (swapping) {
+            return;
+        }
+
+        swapping = true;
 
         const nextIndex = (currentIndex + 1) % backgrounds.length;
         const next = backgrounds[nextIndex];
         const preload = new Image();
 
-        preload.addEventListener('load', () => {
-            const incomingImage = images.find((image) => image !== activeImage);
-
-            incomingImage.src = next.url;
-            incomingImage.classList.add('is-active');
-            activeImage.classList.remove('is-active');
-            activeImage = incomingImage;
-            credit.textContent = `Screenshot by ${next.credit}`;
-            currentIndex = nextIndex;
-            scheduleNext();
-        }, { once: true });
-        preload.addEventListener('error', scheduleNext, { once: true });
         preload.src = next.url;
+
+        try {
+            await preload.decode();
+        } catch {
+            swapping = false;
+            scheduleNext();
+            return;
+        }
+
+        swapping = false;
+
+        const incomingImage = images.find((image) => image !== activeImage);
+
+        incomingImage.src = next.url;
+        incomingImage.classList.add('is-active');
+        activeImage.classList.remove('is-active');
+        activeImage = incomingImage;
+        credit.textContent = `Screenshot by ${next.credit}`;
+        currentIndex = nextIndex;
+        scheduleNext();
     };
+
+    if (hero && 'IntersectionObserver' in window) {
+        new IntersectionObserver(([entry]) => {
+            heroVisible = entry.isIntersecting;
+            resume();
+        }).observe(hero);
+    }
+
+    document.addEventListener('visibilitychange', resume);
 
     scheduleNext();
 })();

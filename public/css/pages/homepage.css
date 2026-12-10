@@ -19,6 +19,7 @@
     transition: opacity 900ms ease-in-out;
     user-select: none;
     -webkit-user-drag: none;
+    will-change: opacity;
     width: 100%;
 }
 
@@ -71,6 +72,7 @@
     position: absolute;
     top: 0;
     transform: translateY(-31.5%) rotate(+35deg);
+    will-change: transform;
 }
 
 .homepage-hero-copy h1,
