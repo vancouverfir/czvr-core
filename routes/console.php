@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\Schedule;
 |
 */
 
-Schedule::command(ActivityLog::class)->everyMinute()->withoutOverlapping(5)->evenInMaintenanceMode()->sentryMonitor();
+Schedule::command(ActivityLog::class)->everyMinute()->withoutOverlapping(5)->evenInMaintenanceMode()->sentryMonitor(checkInMargin: 3);
 Schedule::command(SendSessionReminder::class)->everyMinute();
 Schedule::command(CacheVatsim::class)->everyMinute();
 Schedule::command(NotifyNewEvents::class)->everyFiveMinutes()->withoutOverlapping(10);
