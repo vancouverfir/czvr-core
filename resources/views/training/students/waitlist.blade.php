@@ -66,7 +66,7 @@
                                             $isContacted = $contactEvent?->title === 'Waitlist Contacted';
                                             $hasAvailability = filled($student->availability) || filled($student->times);
                                             $availabilityHtml = collect($student->availabilityPeriods())
-                                                ->map(fn (array $period): string => e($period['days']).' '.e($period['start']).'–'.e($period['end']).' UTC')
+                                                ->map(fn (array $period): string => e($period['days']).' '.e($period['start']).'–'.e($period['end']).($period['overnight'] ? '<sup title="Ends the next day">+1</sup>' : '').' UTC')
                                                 ->join('<br>');
                                             if (filled($student->times)) {
                                                 $availabilityHtml .= ($availabilityHtml !== '' ? '<hr class="my-2">' : '').'<span class="text-muted">Comment:</span> '.nl2br(e($student->times));
@@ -230,8 +230,10 @@
             }
         });
 
+        var availabilityAllowList = Object.assign({}, bootstrap.Popover.Default.allowList, { sup: ['title'] });
+
         document.querySelectorAll('.waitlist-availability-toggle').forEach(function (btn) {
-            bootstrap.Popover.getOrCreateInstance(btn);
+            bootstrap.Popover.getOrCreateInstance(btn, { allowList: availabilityAllowList });
         });
 
         document.querySelectorAll('.waitlist-copy').forEach(function (btn) {

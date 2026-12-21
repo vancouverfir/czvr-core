@@ -69,13 +69,13 @@
                             <span class="student-fact-value"><i class="far fa-clock"></i>{{ ($student->user->rosterProfile?->currency ?? 0) == 0 ? 'No hours recorded' : decimal_to_hm($student->user->rosterProfile->currency) . ' recorded' }}</span>
                         </div>
                         <div class="student-fact student-fact-link" role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#editTimesModal">
-                            <span class="student-fact-label">Availability</span>
+                            <span class="student-fact-label">Availability (UTC)</span>
                             <span class="student-fact-value align-items-start">
                                 <i class="far fa-calendar mt-1"></i>
                                 @if (filled($student->availability))
                                     <span>
                                         @foreach ($student->availabilityPeriods() as $period)
-                                            <span class="d-block">{{ $period['days'] }} {{ $period['start'] }}–{{ $period['end'] }} UTC</span>
+                                            <span class="d-block">{{ $period['days'] }} <span class="text-nowrap">{{ $period['start'] }}–{{ $period['end'] }}@if ($period['overnight'])<sup title="Ends the next day">+1</sup>@endif</span></span>
                                         @endforeach
                                     </span>
                                 @else
@@ -462,5 +462,5 @@ document.addEventListener('DOMContentLoaded', function () {
     const globalButton = document.getElementById('header-apply-selected'); if (globalButton) { const globalForm = globalButton.closest('form'), selectedItems = new Set(); document.querySelectorAll('.toggle-select-item').forEach(item => { const isCompleted = item.dataset.completed === '1'; if (isCompleted) { item.style.textDecoration = 'line-through'; item.style.color = 'grey'; } (item.closest('tr') ?? item).addEventListener('click', function () { const itemId = item.dataset.itemId; if (selectedItems.has(itemId)) { selectedItems.delete(itemId); if (isCompleted) { item.style.textDecoration = 'line-through'; item.style.color = 'grey'; } else { item.style.textDecoration = 'none'; item.style.color = ''; } } else { selectedItems.add(itemId); if (isCompleted) { item.style.textDecoration = 'none'; item.style.color = ''; } else { item.style.textDecoration = 'line-through'; item.style.color = 'grey'; } } globalButton.disabled = selectedItems.size === 0; }); }); globalForm?.addEventListener('submit', function (e) { globalForm.querySelectorAll('input[name="checklist_items[]"]').forEach(el => el.remove()); selectedItems.forEach(itemId => { const input = document.createElement('input'); input.type = 'hidden'; input.name = 'checklist_items[]'; input.value = itemId; globalForm.appendChild(input); }); if (selectedItems.size === 0) e.preventDefault(); }); }
 });
 </script>
-<script src="{{ asset('js/training-availability.js') }}"></script>
+<script src="{{ asset('js/training-availability.js') }}?v={{ filemtime(public_path('js/training-availability.js')) }}"></script>
 @stop

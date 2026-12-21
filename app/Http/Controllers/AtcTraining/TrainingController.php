@@ -547,9 +547,9 @@ class TrainingController extends Controller
             ]);
 
         foreach ($slots as $index => $slot) {
-            if ($slot['end'] <= $slot['start']) {
+            if ($slot['end'] === $slot['start']) {
                 throw ValidationException::withMessages([
-                    "availability.{$index}.end" => 'The end time must be later than the start time on the same day!',
+                    "availability.{$index}.end" => 'The end time cannot be the same as the start time!',
                 ]);
             }
         }

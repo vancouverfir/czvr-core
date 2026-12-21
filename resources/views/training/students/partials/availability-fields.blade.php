@@ -53,7 +53,10 @@
                 </div>
                 <div>
                     <label class="form-label" for="{{ $availabilityEditorId }}End{{ $index }}">Until UTC</label>
-                    <input class="form-control" id="{{ $availabilityEditorId }}End{{ $index }}" type="time" step="900" name="availability[{{ $index }}][end]" value="{{ $slot['end'] ?? '' }}" required>
+                    <div class="availability-time-input">
+                        <input class="form-control" id="{{ $availabilityEditorId }}End{{ $index }}" type="time" step="900" name="availability[{{ $index }}][end]" value="{{ $slot['end'] ?? '' }}" required>
+                        <span class="availability-overnight" data-overnight-hint hidden>next day</span>
+                    </div>
                     @error("availability.{$index}.end")<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                 </div>
                 <button type="button" class="availability-remove" data-remove-availability aria-label="Remove this period" title="Remove this period">
@@ -86,7 +89,10 @@
             </div>
             <div>
                 <label class="form-label" for="{{ $availabilityEditorId }}End__INDEX__">Until UTC</label>
-                <input class="form-control" id="{{ $availabilityEditorId }}End__INDEX__" type="time" step="900" name="availability[__INDEX__][end]" required>
+                <div class="availability-time-input">
+                    <input class="form-control" id="{{ $availabilityEditorId }}End__INDEX__" type="time" step="900" name="availability[__INDEX__][end]" required>
+                    <span class="availability-overnight" data-overnight-hint hidden>next day</span>
+                </div>
             </div>
             <button type="button" class="availability-remove" data-remove-availability aria-label="Remove this period" title="Remove this period">
                 <i class="fas fa-times" aria-hidden="true"></i>

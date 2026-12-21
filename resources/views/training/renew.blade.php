@@ -37,7 +37,7 @@
             <div id="renewAvailabilitySummary" @if ($editing) hidden @endif>
                 <ul class="renew-periods">
                     @foreach ($periods as $period)
-                        <li>{{ $period['days'] }}, {{ $period['start'] }} UTC – {{ $period['end'] }} UTC</li>
+                        <li>{{ $period['days'] }}, {{ $period['start'] }} UTC – {{ $period['end'] }} UTC{{ $period['overnight'] ? ' (next day)' : '' }}</li>
                     @endforeach
                 </ul>
                 @if (filled($student->times))
@@ -84,5 +84,5 @@
 @endsection
 
 @push('scripts')
-    <script src="{{ asset('js/training-availability.js') }}"></script>
+    <script src="{{ asset('js/training-availability.js') }}?v={{ filemtime(public_path('js/training-availability.js')) }}"></script>
 @endpush

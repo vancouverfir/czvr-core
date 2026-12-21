@@ -190,6 +190,21 @@
     padding: .3rem .45rem;
 }
 
+.availability-time-input {
+    position: relative;
+}
+
+.availability-overnight {
+    color: var(--czvr-green-dark);
+    font-size: .75rem;
+    font-weight: 600;
+    pointer-events: none;
+    position: absolute;
+    right: .5rem;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
 .availability-remove {
     align-items: center;
     background: transparent;

@@ -324,11 +324,17 @@ class Student extends Model
     public function availabilityPeriods(): array
     {
         return collect($this->availability ?? [])
-            ->map(fn (array $period): array => [
-                'days' => self::availabilityDaysLabel($period['days'] ?? (isset($period['day']) ? [$period['day']] : [])),
-                'start' => (string) ($period['start'] ?? ''),
-                'end' => (string) ($period['end'] ?? ''),
-            ])
+            ->map(function (array $period): array {
+                $start = (string) ($period['start'] ?? '');
+                $end = (string) ($period['end'] ?? '');
+
+                return [
+                    'days' => self::availabilityDaysLabel($period['days'] ?? (isset($period['day']) ? [$period['day']] : [])),
+                    'start' => $start,
+                    'end' => $end,
+                    'overnight' => $start !== '' && $end !== '' && $end < $start,
+                ];
+            })
             ->values()
             ->all();
     }

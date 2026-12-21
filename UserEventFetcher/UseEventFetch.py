@@ -257,7 +257,12 @@ def rm_deleted_events(data):
     cur = connectSQL.cursor()
 
     now = datetime.now(UTC).strftime("%Y-%m-%d %H:%M")
-    cur.execute("SELECT id FROM events WHERE end_timestamp < ?", (now,))
+    vatcan_ids = [event["id"] for event in data["data"]] or [0]
+    placeholders = ",".join("?" * len(vatcan_ids))
+    cur.execute(
+        f"SELECT id FROM events WHERE end_timestamp < ? OR (user_id = 1 AND id NOT IN ({placeholders}))",
+        (now, *vatcan_ids),
+    )
     expired = cur.fetchall()
 
     for id in expired:

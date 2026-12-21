@@ -246,6 +246,7 @@
                                             <time datetime="{{ $period['start'] }}">{{ $period['start'] }}</time>
                                             <span aria-hidden="true">–</span>
                                             <time datetime="{{ $period['end'] }}">{{ $period['end'] }}</time>
+                                            @if ($period['overnight'])<sup title="Ends the next day">+1</sup>@endif
                                             <small>UTC</small>
                                         </span>
                                     </div>
@@ -318,7 +319,7 @@
         @endif
     </main>
 
-    <script src="{{ asset('js/training-availability.js') }}"></script>
+    <script src="{{ asset('js/training-availability.js') }}?v={{ filemtime(public_path('js/training-availability.js')) }}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const availabilityModal = document.querySelector('#availabilityModal[data-open-on-load="true"]');

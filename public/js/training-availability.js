@@ -26,6 +26,67 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         };
 
+        const updateOvernight = (row) => {
+            const start = row.querySelector('input[name$="[start]"]')?.value;
+            const end = row.querySelector('input[name$="[end]"]')?.value;
+            const hint = row.querySelector('[data-overnight-hint]');
+
+            if (hint) {
+                hint.hidden = !(start && end && end < start);
+            }
+        };
+
+        ['input', 'change'].forEach((type) => {
+            rows.addEventListener(type, (event) => {
+                const row = event.target.closest('[data-availability-row]');
+
+                if (row) {
+                    updateOvernight(row);
+                }
+            });
+        });
+
+        rows.querySelectorAll('[data-availability-row]').forEach(updateOvernight);
+
+        const comment = editor.querySelector('textarea[name="availability_comment"]');
+        const readState = () => JSON.stringify({
+            rows: [...rows.querySelectorAll('[data-availability-row]')].map((row) => ({
+                days: [...row.querySelectorAll('input[type="checkbox"]:checked')].map((checkbox) => checkbox.value),
+                start: row.querySelector('input[name$="[start]"]')?.value || '',
+                end: row.querySelector('input[name$="[end]"]')?.value || '',
+            })),
+            comment: comment?.value || '',
+        });
+        const savedRows = rows.cloneNode(true);
+        const savedState = readState();
+        const savedComment = comment?.value || '';
+
+        const restoreSavedState = () => {
+            rows.querySelectorAll('input').forEach((input) => input._flatpickr?.destroy());
+            rows.replaceChildren(...savedRows.cloneNode(true).childNodes);
+            rows.querySelectorAll('[data-availability-row]').forEach(updateOvernight);
+
+            if (comment) {
+                comment.value = savedComment;
+            }
+
+            window.CZVRFormControls?.refresh(rows);
+        };
+
+        editor.closest('.modal')?.addEventListener('hide.bs.modal', (event) => {
+            if (readState() === savedState) {
+                return;
+            }
+
+            if (!window.confirm('Discard your unsaved changes?')) {
+                event.preventDefault();
+
+                return;
+            }
+
+            restoreSavedState();
+        });
+
         addButton.addEventListener('click', () => {
             const index = rows.querySelectorAll('[data-availability-row]').length;
             rows.insertAdjacentHTML('beforeend', template.innerHTML.replaceAll('__INDEX__', String(index)));
